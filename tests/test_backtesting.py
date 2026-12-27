@@ -2,7 +2,7 @@ import pandas as pd
 import pytest
 
 from trademind.backtesting import BacktestEngine
-from trademind.strategies import Strategy, MovingAverageCross
+from trademind.strategies import MovingAverageCross, Strategy
 
 
 class AlwaysLong(Strategy):
@@ -33,5 +33,16 @@ def test_invalid_strategy_parameters():
 
 def test_requires_datetime_index():
     frame = pd.DataFrame({"close": [1, 2]})
-    with pytest.raises(ValueError):
+    with pytest.raises(TypeError):
+        BacktestEngine().run(frame, AlwaysLong())
+
+
+def test_rejects_non_finite_prices():
+    with pytest.raises(ValueError, match="finite"):
+        BacktestEngine().run(prices([100, float("inf")]), AlwaysLong())
+
+
+def test_rejects_empty_prices():
+    frame = pd.DataFrame({"close": []}, index=pd.DatetimeIndex([]))
+    with pytest.raises(ValueError, match="non-empty"):
         BacktestEngine().run(frame, AlwaysLong())
