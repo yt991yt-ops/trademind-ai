@@ -1,6 +1,7 @@
 """Strategy interfaces and built-in examples."""
 
 from dataclasses import dataclass
+
 import pandas as pd
 
 from .indicators import sma
